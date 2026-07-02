@@ -24,7 +24,7 @@ export default function MacroCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#16213e',
+    backgroundColor: '#002a2c',
     borderRadius: 12,
     padding: 16,
     width: '47%',

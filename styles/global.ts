@@ -1,12 +1,12 @@
 import { StyleSheet } from 'react-native';
 
 export const colors = {
-  background: '#1e1e2d',
-  header: '#242444',
-  surface: '#2a2a4a',
-  primary: '#4fc3f7',
+  background: '#03414b',
+  header: '#053941',
+  surface: '#00606b',
+  primary: '#9affe7',
   text: '#ffffff',
-  textSecondary: '#a0a0b0',
+  textSecondary: '#9fe7ff',
   alert: '#ff5252',
 };
 
@@ -14,13 +14,15 @@ export const globalStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
-    paddingTop: 60,
+    paddingTop: 65,
     paddingHorizontal: 20,
   },
   title: {
+    fontFamily: 'Futura',
     fontSize: 28,
     fontWeight: 'bold',
     color: colors.text,
+    
   },
   sectionTitle: {
     fontSize: 18,

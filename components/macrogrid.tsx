@@ -21,25 +21,25 @@ export default function MacroGrid({ meals }: MacroGridProps) {
     <View style={styles.grid}>
       <MacroCard
         label='Calories'
-        value={`${totals.calories}`}
+        value={(totals.calories ?? 0).toFixed(1)}
         goal='2,000'
         color='#ff6b6b'
       />
       <MacroCard
         label='Protein'
-        value={`${totals.protein}g`}
+        value={(totals.protein ?? 0).toFixed(1)}
         goal='150g'
         color='#4ecdc4'
       />
       <MacroCard
         label='Carbs'
-        value={`${totals.carbs}g`}
+        value={(totals.carbs ?? 0).toFixed(1)}
         goal='250g'
         color='#ffd93d'
       />
       <MacroCard
         label='Fat'
-        value={`${totals.fat}g`}
+        value={(totals.fat ?? 0).toFixed(1)}
         goal='65g'
         color='#6bcb77'
       />

@@ -1,38 +1,101 @@
+import { searchFoods } from '@/services/nutriapi';
 import { addMeal } from '@/storage/mealsto';
 import { colors, globalStyles } from '@/styles/global';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  Alert,
+  Alert, FlatList,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  View,
+  TouchableWithoutFeedback,
+  View
 } from 'react-native';
 
+
+
 export default function AddMealScreen() {
-  const [name, setName] = useState('');
+  const [query, setQuery] = useState('');
+  const [foods, setFoods] = useState<any[]>([]);
+  const [selectedFood, setSelectedFood] = useState<any>(null);
+  const [serving, setServing] = useState('');
   const [calories, setCalories] = useState('');
   const [protein, setProtein] = useState('');
   const [carbs, setCarbs] = useState('');
   const [fat, setFat] = useState('');
 
+useEffect(() => {
+  if (!selectedFood || !serving) return;
+
+  const nutrients = selectedFood.foodNutrients;
+
+  const protein =
+    nutrients.find((n: any) => n.nutrientName === "Protein")?.value || 0;
+
+  const carbs =
+    nutrients.find(
+      (n: any) => n.nutrientName === "Carbohydrate, by difference"
+    )?.value || 0;
+
+  const fat =
+    nutrients.find(
+      (n: any) => n.nutrientName === "Total lipid (fat)"
+    )?.value || 0;
+
+  const calories =
+    nutrients.find((n: any) => n.nutrientName === "Energy")?.value || 0;
+
+  const baseServing = selectedFood.servingSize || 100;
+
+  const multiplier = Number(serving) / baseServing;
+
+  setCalories((calories * multiplier).toFixed(1));
+  setProtein((protein * multiplier).toFixed(1));
+  setCarbs((carbs * multiplier).toFixed(1));
+  setFat((fat * multiplier).toFixed(1));
+
+}, [selectedFood, serving]);
+  
+  const handleSearch = async (text: string) => {
+    setQuery(text);
+
+    if (text.length < 2) {
+      setFoods([]);
+      return;
+    }
+
+    const results = await searchFoods(text);
+    setFoods(results);
+  };
   const handleAddMeal = async () => {
-    if (!name || !calories) {
-      Alert.alert('Error', 'Please enter a meal name and calories.');
+    if (!selectedFood) {
+      Alert.alert('Error', 'Please select a food.');
+      return;
+    }
+
+    if (!calories) {
+      Alert.alert('Error', 'Calories have not been calculated yet.');
       return;
     }
 
     await addMeal({
-      name,
+      name: selectedFood.description,
       calories: Number(calories),
-      protein: Number(protein) || 0,
-      carbs: Number(carbs) || 0,
-      fat: Number(fat) || 0,
+      protein: Number(protein),
+      carbs: Number(carbs),
+      fat: Number(fat),
     });
 
-    setName('');
+    // Reset all fields
+    setQuery('');
+    setFoods([]);
+    setSelectedFood(null);
+
     setCalories('');
     setProtein('');
     setCarbs('');
@@ -44,59 +107,118 @@ export default function AddMealScreen() {
   };
 
   return (
-    <View style={globalStyles.container}>
-      <Text style={globalStyles.title}>Add Meal</Text>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
 
-      <TextInput
-        style={styles.input}
-        placeholder='Meal name'
-        placeholderTextColor={colors.textSecondary}
-        value={name}
-        onChangeText={setName}
-      />
+            <ScrollView style={globalStyles.container}>
+              <Text style={globalStyles.title}>Add Meal</Text>
+      
+              <View>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Search Food"
+                  value={query}
+                  onChangeText={handleSearch}
+                />
+                <FlatList
+                  data={foods}
+                  keyExtractor={(item) => item.fdcId.toString()}
+                  renderItem={({ item }) => (
+                    <TouchableOpacity
+                      onPress={() => {
+                        setSelectedFood(item);
+                        setQuery(item.description);
+                        setFoods([]);
 
-      <TextInput
-        style={styles.input}
-        placeholder='Calories'
-        placeholderTextColor={colors.textSecondary}
-        keyboardType='numeric'
-        value={calories}
-        onChangeText={setCalories}
-      />
+                        const nutrients = item.foodNutrients;
 
-      <View style={styles.row}>
-        <TextInput
-          style={[styles.input, styles.rowInput]}
-          placeholder='Protein (g)'
-          placeholderTextColor={colors.textSecondary}
-          keyboardType='numeric'
-          value={protein}
-          onChangeText={setProtein}
-        />
-        <TextInput
-          style={[styles.input, styles.rowInput]}
-          placeholder='Carbs (g)'
-          placeholderTextColor={colors.textSecondary}
-          keyboardType='numeric'
-          value={carbs}
-          onChangeText={setCarbs}
-        />
-        <TextInput
-          style={[styles.input, styles.rowInput]}
-          placeholder='Fat (g)'
-          placeholderTextColor={colors.textSecondary}
-          keyboardType='numeric'
-          value={fat}
-          onChangeText={setFat}
-        />
-      </View>
+                        const protein =
+                          nutrients.find((n: any) => n.nutrientName === "Protein")?.value || 0;
 
-      <TouchableOpacity style={styles.button} onPress={handleAddMeal}>
-        <Text style={styles.buttonText}>Add Meal</Text>
-      </TouchableOpacity>
-    </View>
+                        const carbs =
+                          nutrients.find(
+                            (n: any) => n.nutrientName === "Carbohydrate, by difference"
+                          )?.value || 0;
+
+                        const fat =
+                          nutrients.find(
+                            (n: any) => n.nutrientName === "Total lipid (fat)"
+                          )?.value || 0;
+
+                        const calories =
+                          nutrients.find((n: any) => n.nutrientName === "Energy")?.value || 0;
+
+                        console.log({
+                          calories,
+                          protein,
+                          carbs,
+                          fat,
+                        });
+                      }}
+                      
+                      style={{
+                        backgroundColor: "#333",
+                        padding: 12,
+                        borderBottomWidth: 1,
+                        borderBottomColor: "#555",
+                      }}
+                    >
+                      <Text style={{ color: "white" }}>
+                        {item.description}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                />
+              </View>
+              <TextInput
+                style={styles.input}
+                placeholder="Serving (grams)"
+                placeholderTextColor={colors.textSecondary}
+                keyboardType="numeric"
+                value={serving}
+                onChangeText={setServing}
+              />
+
+              <Text style={styles.label}>Calories</Text>
+              <TextInput
+                style={styles.input}
+                editable={false}
+                value={calories}
+              />
+
+              <Text style={styles.label}>Protein (g)</Text>
+              <TextInput
+                style={styles.input}
+                editable={false}
+                value={protein}
+              />
+
+              <Text style={styles.label}>Carbohydrates (g)</Text>
+              <TextInput
+                style={styles.input}
+                editable={false}
+                value={carbs}
+              />
+
+              <Text style={styles.label}>Fat (g)</Text>
+              <TextInput
+                style={styles.input}
+                editable={false}
+                value={fat}
+              />
+
+              <TouchableOpacity style={styles.button} onPress={handleAddMeal}>
+                <Text style={styles.buttonText}>Add Meal</Text>
+              </TouchableOpacity>
+            </ScrollView>
+        </TouchableWithoutFeedback>
+      </KeyboardAvoidingView>
   );
 }
+
 
 const styles = StyleSheet.create({
   input: {
@@ -120,10 +242,18 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     marginTop: 24,
+    marginBottom:24,
   },
   buttonText: {
     color: colors.background,
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  label: {
+    color: colors.text,
+    fontSize: 14,
+    fontWeight: '600',
+    marginTop: 16,
+    marginBottom: 6,
   },
 });
